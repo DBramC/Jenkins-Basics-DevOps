@@ -83,3 +83,51 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      * Can Jenkins connect to GitHub using SSH? Open a terminal as the user `jenkins` **where Jenkins runs** and run `ssh -T git@github.com` ( Hint: see step 4 of the Prerequisites ).
    * Jenkins looks for the `master` branch by default. Change it to the branch of your fork.
    * **Notice** the *Script Path* field. Jenkins will look for a file named `Jenkinsfile` in the **root** of your repository, and you will create it in the next exercise.
+
+### Writing the Jenkinsfile
+
+2. **The Structure:** Create a file named `Jenkinsfile` in the **root** of your repository and build it step by step, **without** copy paste. For each step: read it, write it in your editor *without* looking, then come back and check.
+   * `pipeline` is the outer block. Everything goes inside it:
+     ```groovy
+     pipeline {
+     }
+     ```
+   * `agent` tells Jenkins **where** to run. Use `any` for any available machine:
+     ```groovy
+     pipeline {
+         agent any
+     }
+     ```
+     **Fact:** A pipeline cannot run without an `agent`. You can write `agent none`, but then every stage needs its **own** `agent`.
+   * `stages` contains all the work of the pipeline:
+     ```groovy
+     pipeline {
+         agent any
+         stages {
+         }
+     }
+     ```
+   * `stage` is **one** part of the work. Its name goes inside the parentheses:
+     ```groovy
+     pipeline {
+         agent any
+         stages {
+             stage('Hello') {
+             }
+         }
+     }
+     ```
+   * `steps` contains the commands of the stage. Use `echo` to print a message:
+     ```groovy
+     pipeline {
+         agent any
+         stages {
+             stage('Hello') {
+                 steps {
+                     echo 'Hello from Jenkins'
+                 }
+             }
+         }
+     }
+     ```
+   * Now add a **second** stage on your own. Name it `Build` and print a different message.
