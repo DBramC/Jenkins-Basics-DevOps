@@ -171,3 +171,21 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
    * Commit, push and run your job with *Build Now*. You should see `BUILD SUCCESS` in the *Console Output*.
 
      **Fact:** Jenkins downloads your repository before the first stage, so you do not need to clone it in your pipeline.
+
+### Building the Image
+
+4. **Write the Dockerfile:** Your pipeline creates a `.jar` file. Now put it inside a Docker image, **by hand** first.
+   * Create a file named `Dockerfile` in the **root** of your repository and write **one** line for each instruction ( Hint: [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) ):
+     * `FROM`: start from the image `eclipse-temurin:21-jre`, which has Java.
+     * `WORKDIR`: work inside the folder `/app`.
+     * `COPY`: copy the `.jar` from `target/` and name it `app.jar`.
+     * `EXPOSE`: the port of the application.
+     * `CMD`: the command that runs the application. You used it in the previous exercise.
+   * Build the image. Its name must be **lowercase**, even if your username is not:
+     ```bash
+     docker build -t ghcr.io/<your-github-username>/jenkins-basics-devops .
+     ```
+   * Run it and open `http://localhost:8082/todos`. Stop it with `Ctrl+C`:
+     ```bash
+     docker run --rm -p 8082:8080 ghcr.io/<your-github-username>/jenkins-basics-devops
+     ```
