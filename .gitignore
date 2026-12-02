@@ -34,4 +34,5 @@ build/
 
 ### CREDENTIALS ###
 .env
-.ghcr_token
+.ghcr*
+ghcr_token*

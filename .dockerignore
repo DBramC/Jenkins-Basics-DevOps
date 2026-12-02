@@ -1,4 +1,5 @@
 # Keep credentials and git history out of the image
-.env
-.ghcr_token
+**/.env
+**/.ghcr*
+**/ghcr_token*
 .git
