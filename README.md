@@ -181,14 +181,14 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      * `COPY`: copy the `.jar` from `target/` and name it `app.jar`.
      * `EXPOSE`: the port of the application.
      * `CMD`: the command that runs the application. You used it in the previous exercise.
-   * Build the image. Its name must be **lowercase**, even if your username is not:
+   * Build the image. Docker accepts **only lowercase** image names. GitHub usernames are *not* case sensitive, so write yours in lowercase (`JohnDoe` becomes `johndoe`):
      ```bash
-     docker build -t ghcr.io/<your-github-username>/jenkins-basics-devops .
+     docker build -t ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops .
      ```
      **Fact:** The `.` at the end is the folder where Docker finds your `Dockerfile` and the files you `COPY`.
    * Run it and open `http://localhost:8082/todos`. Stop it with `Ctrl+C`:
      ```bash
-     docker run --rm -p 8082:8080 ghcr.io/<your-github-username>/jenkins-basics-devops
+     docker run --rm -p 8082:8080 ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops
      ```
 
 5. **Build the Image in Jenkins:** Add a **new** stage named `Image` that builds your image.
