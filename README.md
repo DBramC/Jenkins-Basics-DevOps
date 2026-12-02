@@ -8,15 +8,59 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 
 1. **Docker:** Install [Docker](https://docs.docker.com/get-docker/).
 
-2. **Jenkins:** Have a running [Jenkins](https://www.jenkins.io/doc/book/installing/) server. It can be on a VM, in a Docker container or installed locally.
+2. **Jenkins:** Have a running [Jenkins](https://www.jenkins.io/doc/book/installing/) server. It can be installed locally or run in a Docker container.
 
-3. **SSH Key:** Have an [SSH key](https://docs.github.com/en/authentication/connecting-to-github-with-ssh) configured in your GitHub account.
+3. **Your SSH Key:** You need **two** SSH keys, one for you and one for Jenkins. This one is **yours** and you use it to push your commits. If you already have one in GitHub, go straight to the test.
+   * Create the key on your computer:
+     ```bash
+     ssh-keygen -t rsa -b 4096 -f ~/.ssh/github
+     ```
+   * Print the **public** key and add it to your GitHub account as an **SSH key** (*not* a GPG key). Go to [*Settings > SSH and GPG keys*](https://github.com/settings/keys) and click *New SSH key*.
+     ```bash
+     cat ~/.ssh/github.pub
+     ```
+   * Add the following lines to the file `~/.ssh/config` (create it if it does not exist), so git knows which key to use:
+     ```
+     Host github.com
+         IdentityFile ~/.ssh/github
+     ```
+   * Test it using the following command:
+     ```bash
+     ssh -T git@github.com
+     ```
 
-4. **Access Token:** Have a token ready for the registry where you will push your Docker images.
+4. **Jenkins SSH Key:** This one is for **Jenkins**, which uses it to read your repository. Fork this repository and create the key **where Jenkins runs**, as the user `jenkins`.
+   * Open a terminal as the user `jenkins`. **Only** this step depends on how you run Jenkins:
+     * **Local:**
+       ```bash
+       sudo -u jenkins -H bash
+       ```
+     * **Docker:**
+       ```bash
+       docker exec -it <jenkins-container> bash
+       ```
+   * In that terminal, create the key and keep the default file name. From here on, the steps are the **same** for Local and Docker:
+     ```bash
+     ssh-keygen -t rsa -b 4096
+     ```
+   * Print the **public** key and add it to your GitHub account in the same way, as a **second** SSH key.
+     ```bash
+     cat ~/.ssh/id_rsa.pub
+     ```
+   * Test it and answer `yes`. **Do not** skip this step, even if you tested your own key, because Jenkins must also know GitHub as a host:
+     ```bash
+     ssh -T git@github.com
+     ```
+   * Print the **private** key and add it to Jenkins in *Manage Jenkins > Credentials*. Choose the kind *SSH Username with private key*, with ID `github-ssh` and username `git`.
+     ```bash
+     cat ~/.ssh/id_rsa
+     ```
+
+5. **Access Token:** You need a token to push Docker images, because SSH keys only work for git.
    * **GitHub Container Registry (`ghcr.io`):** This is the registry we use in this exercise. Create a GitHub [personal access token (classic)](https://github.com/settings/tokens) with the `write:packages` scope.
    * **Docker Hub:** If you prefer Docker Hub, create a [Docker Hub access token](https://docs.docker.com/security/access-tokens/) with *Read & Write* permissions instead.
    * Save the token in a file named `.ghcr_token` in the root of the repository. Git and Docker already ignore this file (see `.gitignore` and `.dockerignore`), so **do not** rename it.
-   * Log in to the registry using the following command (for Docker Hub, remove `ghcr.io`):
+   * Log in to the registry using the following command (for Docker Hub, remove `ghcr.io` and use your Docker Hub username). You should see `Login Succeeded`.
      ```bash
      cat .ghcr_token | docker login ghcr.io -u <your-github-username> --password-stdin
      ```
