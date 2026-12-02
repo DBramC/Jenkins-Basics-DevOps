@@ -35,6 +35,16 @@ button {
 	font: inherit;
 }
 
+small {
+	display: block;
+	margin-bottom: 1rem;
+	color: #52606d;
+}
+
+button:has(+ small) {
+	margin-bottom: 0.25rem;
+}
+
 [role="alert"] {
 	color: #b42318;
 }

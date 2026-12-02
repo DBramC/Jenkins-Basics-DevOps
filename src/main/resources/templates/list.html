@@ -5,6 +5,7 @@
 <main>
 	<h1>Todo list</h1>
 	<p th:if="${todos.isEmpty()}">Nothing to do yet.</p>
+	<small th:unless="${todos.isEmpty()}">Click a todo to see its details or mark it as done.</small>
 	<ul th:unless="${todos.isEmpty()}">
 		<li th:each="todo : ${todos}">
 			<a th:href="@{/todos/{id}(id=${todo.id})}" th:text="${todo.title}">Title</a>
@@ -12,6 +13,7 @@
 		</li>
 	</ul>
 	<a href="/todos/new">New todo</a>
+	<small>Add a task to the list.</small>
 </main>
 </body>
 </html>

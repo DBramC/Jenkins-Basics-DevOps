@@ -7,7 +7,8 @@
 	<p th:text="${todo.description}">Description</p>
 	<p th:text="${todo.done} ? 'Status: done' : 'Status: open'">Status: open</p>
 	<form th:unless="${todo.done}" th:action="@{/todos/{id}(id=${todo.id})}" method="post">
-		<button type="submit">Mark as done</button>
+		<button type="submit" aria-describedby="done-hint">Mark as done</button>
+		<small id="done-hint">The todo stays in the list, marked as done.</small>
 	</form>
 	<a href="/todos">Back to the list</a>
 </main>
