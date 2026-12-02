@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('New todo')}"></head>
+<body>
+<main>
+	<h1>New todo</h1>
+	<p role="alert" th:if="${error}" th:text="${error}">Error</p>
+	<form action="/todos" method="post">
+		<label for="title">Title</label>
+		<input id="title" name="title" required>
+		<label for="description">Description</label>
+		<textarea id="description" name="description" rows="4" th:text="${description}"></textarea>
+		<button type="submit">Add</button>
+	</form>
+	<a href="/todos">Back to the list</a>
+</main>
+</body>
+</html>
