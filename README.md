@@ -131,3 +131,26 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      }
      ```
    * Now add a **second** stage on your own. Name it `Build` and print a different message.
+
+### Building the Project
+
+3. **Build the Project:** Before you automate something, do it **by hand** first.
+   * Build and run the application on your computer. You need [Java 21](https://adoptium.net/) or higher:
+     ```bash
+     ./mvnw clean package
+     ```
+     ```bash
+     java -jar target/demo-0.0.1-SNAPSHOT.jar
+     ```
+   * Open `http://localhost:8080/todos` and try it. If port `8080` is already in use (probably by Jenkins), add `--server.port=8082` to the second command and open that port instead.
+   * Stop the application with `Ctrl+C`. Which of the two commands **builds** the project? This is the one Jenkins needs.
+   * To run a terminal command in a pipeline use `sh`, for example:
+     ```groovy
+     steps {
+         sh 'ls -la'
+     }
+     ```
+   * In your `Build` stage, replace the `echo` with the command that builds the project.
+   * Commit, push and run your job with *Build Now*. You should see `BUILD SUCCESS` in the *Console Output*.
+
+     **Fact:** Jenkins downloads your repository before the first stage, so you do not need to clone it in your pipeline.
