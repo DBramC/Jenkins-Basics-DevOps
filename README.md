@@ -189,3 +189,8 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      docker run --rm -p 8082:8080 ghcr.io/<your-github-username>/jenkins-basics-devops
      ```
+
+5. **Build the Image in Jenkins:** Add a **new** stage named `Image` that builds your image.
+   * Think about **where** it should go. The `.jar` must already exist.
+   * Commit, push and run your job. You should see your image when you run `docker images` on your computer.
+   * If you see `docker: not found` or `permission denied`, check step 2 of the Prerequisites.
