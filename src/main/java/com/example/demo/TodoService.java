@@ -30,4 +30,8 @@ class TodoService {
 		return todo;
 	}
 
+	void complete(long id) {
+		todos.computeIfPresent(id, (key, todo) -> new Todo(id, todo.title(), todo.description(), true));
+	}
+
 }

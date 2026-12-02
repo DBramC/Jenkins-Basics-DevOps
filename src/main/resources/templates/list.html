@@ -8,6 +8,7 @@
 	<ul th:unless="${todos.isEmpty()}">
 		<li th:each="todo : ${todos}">
 			<a th:href="@{/todos/{id}(id=${todo.id})}" th:text="${todo.title}">Title</a>
+			<span th:if="${todo.done}">(done)</span>
 		</li>
 	</ul>
 	<a href="/todos/new">New todo</a>

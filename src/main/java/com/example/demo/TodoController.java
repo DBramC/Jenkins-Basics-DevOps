@@ -49,4 +49,10 @@ class TodoController {
 		return "details";
 	}
 
+	@PostMapping("/{id}")
+	String complete(@PathVariable long id) {
+		service.complete(id);
+		return "redirect:/todos/" + id;
+	}
+
 }
