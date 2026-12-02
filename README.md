@@ -195,3 +195,76 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
    * Think about **where** it should go. The `.jar` must already exist.
    * Commit, push and run your job. You should see your image when you run `docker images` on your computer.
    * If you see `docker: not found` or `permission denied`, check step 2 of the Prerequisites.
+
+### Running Automatically
+
+6. **Run the Pipeline Automatically:** Until now you click *Build Now* after every push. Let Jenkins start on its own.
+   * A trigger tells Jenkins **when** to start your pipeline. Triggers go inside a `triggers` block, between `agent` and `stages`:
+     ```groovy
+     pipeline {
+         agent any
+         triggers {
+         }
+         stages {
+             ...
+         }
+     }
+     ```
+   * Can GitHub reach your Jenkins from the internet? If you open Jenkins at `localhost`, for example in a container on your computer, the answer is **no**. Follow **only** one of the two:
+
+   **No: Polling.** Jenkins asks GitHub for new commits on a schedule.
+   * Use `pollSCM` and write the schedule inside the quotes. This one checks every day at 09:00:
+     ```groovy
+     triggers {
+         pollSCM('0 9 * * *')
+     }
+     ```
+   * The schedule is a **cron** expression. It always has five fields, with a space between them:
+     ```
+     minute  hour  day-of-month  month  day-of-week
+     ```
+   * These are the values each field accepts:
+     ```
+     0 9 * * *
+     | | | | |
+     | | | | +-- day of the week (0-7, Sunday is 0 or 7)
+     | | | +---- month (1-12)
+     | | +------ day of the month (1-31)
+     | +-------- hour (0-23)
+     +---------- minute (0-59)
+     ```
+   * `*` means **every** and `*/n` means **every n**. Read these examples and make sure you understand them:
+     ```
+     * * * * *       every minute
+     0 * * * *       every hour, at minute 0
+     0 9 * * 1       every Monday at 09:00
+     */30 * * * *    every 30 minutes
+     ```
+   * Now write your own schedule that checks **every 5 minutes** ( Hint: [cron syntax](https://www.jenkins.io/doc/book/pipeline/syntax/#cron-syntax) ).
+
+     **Fact:** Jenkins *checks* on every scheduled time, but it starts a build **only** if there are new commits.
+
+     **Fact:** Jenkins may suggest `H` instead of `*`, for example `H/30 * * * *`. It is still every 30 minutes, but Jenkins picks the starting minute, so that all jobs do not run together.
+
+   **Yes: Webhook.** GitHub tells Jenkins about every push, so you do not need a schedule.
+   * Use `githubPush`, with empty parentheses:
+     ```groovy
+     triggers {
+         githubPush()
+     }
+     ```
+   * Tell GitHub where your Jenkins is. In your fork, go to *Settings > Webhooks > Add webhook* and fill in the form:
+     * *Payload URL*: the address of your Jenkins and `/github-webhook/`. **Do not** forget the last `/`:
+       ```
+       http://<your-jenkins-address>/github-webhook/
+       ```
+     * *Content type*: `application/json`
+     * *Which events*: `Just the push event`
+
+   **Test it.** From here on, the steps are the **same** for both.
+   * Commit, push and click *Build Now* **one last time**.
+
+     **Fact:** Jenkins learns about the trigger only when it runs the `Jenkinsfile` that contains it.
+   * Make a small change, commit and push, **without** clicking *Build Now*. With Polling, wait up to 5 minutes.
+   * The *Console Output* of the new build should start with `Started by an SCM change` (Polling) or `Started by GitHub push` (Webhook).
+   * If nothing happens, check the *Git Polling Log* of your job (Polling) or the *Recent Deliveries* of your webhook in GitHub (Webhook).
