@@ -185,6 +185,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      docker build -t ghcr.io/<your-github-username>/jenkins-basics-devops .
      ```
+     **Fact:** The `.` at the end is the folder where Docker finds your `Dockerfile` and the files you `COPY`.
    * Run it and open `http://localhost:8082/todos`. Stop it with `Ctrl+C`:
      ```bash
      docker run --rm -p 8082:8080 ghcr.io/<your-github-username>/jenkins-basics-devops
