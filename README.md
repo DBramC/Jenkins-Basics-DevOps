@@ -65,3 +65,21 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      cat .ghcr_token | docker login ghcr.io -u <your-github-username> --password-stdin
      ```
+
+---
+
+## Exercises
+
+### Connecting a Repository
+
+1. **Connect the Repository:**
+   * Create a new *Pipeline* job in Jenkins.
+   * Configure the job to read the pipeline from your repository, *not* from the text box ( Hint: `Pipeline script from SCM` ).
+   * Connect it to your fork using the credentials you created and the **SSH** URL of your fork. You can find the URL on GitHub, in *Code > SSH*.
+   * If you see a red error under the URL, check the following:
+     * Is the **public** key in GitHub and the **private** key in the Jenkins credentials?
+     * Did you save the job and refresh the page?
+     * Did you restart Jenkins?
+     * Can Jenkins connect to GitHub using SSH? Open a terminal as the user `jenkins` **where Jenkins runs** and run `ssh -T git@github.com` ( Hint: see step 4 of the Prerequisites ).
+   * Jenkins looks for the `master` branch by default. Change it to the branch of your fork.
+   * **Notice** the *Script Path* field. Jenkins will look for a file named `Jenkinsfile` in the **root** of your repository, and you will create it in the next exercise.
