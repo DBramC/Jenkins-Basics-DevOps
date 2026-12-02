@@ -9,6 +9,23 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 1. **Docker:** Install [Docker](https://docs.docker.com/get-docker/).
 
 2. **Jenkins:** Have a running [Jenkins](https://www.jenkins.io/doc/book/installing/) server. It can be installed locally or run in a Docker container.
+   * Jenkins must be able to use Docker, because your pipeline will build images.
+     * **Local:**
+       ```bash
+       sudo usermod -aG docker jenkins
+       sudo systemctl restart jenkins
+       ```
+     * **Docker:** Start the container with access to Docker and install the Docker client in it:
+       ```bash
+       docker run -d --name jenkins -p 8081:8080 \
+         -v jenkins_home:/var/jenkins_home \
+         -v /var/run/docker.sock:/var/run/docker.sock \
+         --group-add $(stat -c %g /var/run/docker.sock) \
+         jenkins/jenkins:lts
+       ```
+       ```bash
+       docker exec -u root jenkins sh -c "apt-get update && apt-get install -y docker-cli"
+       ```
 
 3. **Your SSH Key:** You need **two** SSH keys, one for you and one for Jenkins. This one is **yours** and you use it to push your commits. If you already have one in GitHub, go straight to the test.
    * Create the key on your computer:
