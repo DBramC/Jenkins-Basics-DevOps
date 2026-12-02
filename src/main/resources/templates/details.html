@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${todo.title})}"></head>
+<body>
+<main>
+	<h1 th:text="${todo.title}">Title</h1>
+	<p th:text="${todo.description}">Description</p>
+	<a href="/todos">Back to the list</a>
+</main>
+</body>
+</html>
