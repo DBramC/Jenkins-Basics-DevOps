@@ -28,6 +28,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      ssh -T git@github.com
      ```
+   * If you see `Permission denied (publickey)`, check your `~/.ssh/config` and that the **public** key is in GitHub.
 
 4. **Jenkins SSH Key:** This one is for **Jenkins**, which uses it to read your repository. Fork this repository and create the key **where Jenkins runs**, as the user `jenkins`.
    * Open a terminal as the user `jenkins`. **Only** this step depends on how you run Jenkins:
