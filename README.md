@@ -271,3 +271,37 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
    * To debug Polling faster, change your schedule from every 5 minutes to every **2** minutes. Commit, push and click *Build Now*, so Jenkins learns the new schedule. Change it back when you finish.
    * The *Console Output* of the new build should start with `Started by an SCM change` (Polling) or `Started by GitHub push` (Webhook).
    * If nothing happens, check the *Git Polling Log* of your job (Polling) or the *Recent Deliveries* of your webhook in GitHub (Webhook).
+
+### Using Variables
+
+7. **Use Variables:** The name of your image is written by hand, and every build replaces the image of the previous one. Fix both with variables.
+   * Create your **own** variables in an `environment` block, between `agent` and `stages`:
+     ```groovy
+     environment {
+         NAME = 'Jenkins'
+     }
+     ```
+   * Use a variable in a command with `$` and its name:
+     ```groovy
+     sh 'echo "Hello $NAME"'
+     ```
+   * Jenkins also has **ready** variables that you do not need to create. `BUILD_NUMBER` is the number of the current build:
+     ```groovy
+     sh 'echo "Hello $NAME, this is build $BUILD_NUMBER"'
+     ```
+   * Try them in your `Hello` stage and find the message in the *Console Output*.
+   * Now create a variable named `IMAGE` with the full name of your image, and use it in your `Image` stage.
+   * A **tag** is the version of an image and goes after the name, with a `:` between them. Without a tag, Docker uses `latest`:
+     ```bash
+     docker build -t <image-name>:<tag> .
+     ```
+   * Use the build number as the tag of your image.
+   * Run your job **twice** and check your images. You should see one tag for each build:
+     ```bash
+     docker images
+     ```
+   * The build number does not tell you **which code** is inside the image. Jenkins also has a variable for the git commit. Find it and use it as the tag instead ( Hint: open `http://<your-jenkins-address>/env-vars.html` ).
+   * Run your job and compare the new tag with your last commit:
+     ```bash
+     git log -1
+     ```
