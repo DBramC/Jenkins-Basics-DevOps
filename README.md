@@ -266,6 +266,8 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
    * Commit, push and click *Build Now* **one last time**.
 
      **Fact:** Jenkins learns about the trigger only when it runs the `Jenkinsfile` that contains it.
+   * Open *Configure* in your job. *Poll SCM* (Polling) or *GitHub hook trigger for GITScm polling* (Webhook) should now be checked. If it is not, Jenkins does not know about your trigger yet.
    * Make a small change, commit and push, **without** clicking *Build Now*. With Polling, wait up to 5 minutes.
+   * To debug Polling faster, change your schedule from every 5 minutes to every **2** minutes. Commit, push and click *Build Now*, so Jenkins learns the new schedule. Change it back when you finish.
    * The *Console Output* of the new build should start with `Started by an SCM change` (Polling) or `Started by GitHub push` (Webhook).
    * If nothing happens, check the *Git Polling Log* of your job (Polling) or the *Recent Deliveries* of your webhook in GitHub (Webhook).
