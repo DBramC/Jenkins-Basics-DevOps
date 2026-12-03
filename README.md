@@ -45,7 +45,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      ssh -T git@github.com
      ```
-   * If you see `Permission denied (publickey)`, check your `~/.ssh/config` and that the **public** key is in GitHub.
+     > **Troubleshooting:** If you see `Permission denied (publickey)`, check your `~/.ssh/config` and that the **public** key is in GitHub.
 
 4. **Jenkins SSH Key:** This one is for **Jenkins**, which uses it to read your repository. Fork this repository and create the key **where Jenkins runs**, as the user `jenkins`.
    * Open a terminal as the user `jenkins`. **Only** this step depends on how you run Jenkins:
@@ -93,11 +93,11 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
    * Create a new *Pipeline* job in Jenkins.
    * Configure the job to read the pipeline from your repository, *not* from the text box ( Hint: `Pipeline script from SCM` ).
    * Connect it to your fork using the credentials you created and the **SSH** URL of your fork. You can find the URL on GitHub, in *Code > SSH*.
-   * If you see a red error under the URL, check the following:
-     * Is the **public** key in GitHub and the **private** key in the Jenkins credentials?
-     * Did you save the job and refresh the page?
-     * Did you restart Jenkins?
-     * Can Jenkins connect to GitHub using SSH? Open a terminal as the user `jenkins` **where Jenkins runs** and run `ssh -T git@github.com` ( Hint: see step 4 of the Prerequisites ).
+     > **Troubleshooting:** If you see a red error under the URL, check the following:
+     > * Is the **public** key in GitHub and the **private** key in the Jenkins credentials?
+     > * Did you save the job and refresh the page?
+     > * Did you restart Jenkins?
+     > * Can Jenkins connect to GitHub using SSH? Open a terminal as the user `jenkins` **where Jenkins runs** and run `ssh -T git@github.com` ( Hint: see step 4 of the Prerequisites ).
    * Jenkins looks for the `master` branch by default. Change it to the branch of your fork.
    * **Notice** the *Script Path* field. Jenkins will look for a file named `Jenkinsfile` in the **root** of your repository, and you will create it in the next exercise.
 
@@ -115,7 +115,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
          agent any
      }
      ```
-     **Fact:** A pipeline cannot run without an `agent`. You can write `agent none`, but then every stage needs its **own** `agent`.
+     > **Fact:** A pipeline cannot run without an `agent`. You can write `agent none`, but then every stage needs its **own** `agent`.
    * `stages` contains all the work of the pipeline:
      ```groovy
      pipeline {
@@ -169,8 +169,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```
    * In your `Build` stage, replace the `echo` with the command that builds the project.
    * Commit, push and run your job with *Build Now*. You should see `BUILD SUCCESS` in the *Console Output*.
-
-     **Fact:** Jenkins downloads your repository before the first stage, so you do not need to clone it in your pipeline.
+     > **Fact:** Jenkins downloads your repository before the first stage, so you do not need to clone it in your pipeline.
 
 ### Building the Image
 
@@ -185,7 +184,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      docker build -t ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops .
      ```
-     **Fact:** The `.` at the end is the folder where Docker finds your `Dockerfile` and the files you `COPY`.
+     > **Fact:** The `.` at the end is the folder where Docker finds your `Dockerfile` and the files you `COPY`.
    * Run it and open `http://localhost:8082/todos`. Stop it with `Ctrl+C`:
      ```bash
      docker run --rm -p 8082:8080 ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops
@@ -194,7 +193,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 5. **Build the Image in Jenkins:** Add a **new** stage named `Image` that builds your image.
    * Think about **where** it should go. The `.jar` must already exist.
    * Commit, push and run your job. You should see your image when you run `docker images` on your computer.
-   * If you see `docker: not found` or `permission denied`, check step 2 of the Prerequisites.
+     > **Troubleshooting:** If you see `docker: not found` or `permission denied`, check step 2 of the Prerequisites.
 
 ### Running Automatically
 
@@ -242,10 +241,9 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```
    * Now write your own schedule that checks **every 5 minutes** ( Hint: [cron syntax](https://www.jenkins.io/doc/book/pipeline/syntax/#cron-syntax) ).
    * **Check** that your `*/n` is in the **first** field, the minutes. In the second field it means hours, and Jenkins will *not* show an error.
-
-     **Fact:** Jenkins *checks* on every scheduled time, but it starts a build **only** if there are new commits.
-
-     **Fact:** Jenkins may suggest `H` instead of `*`, for example `H/30 * * * *`. It is still every 30 minutes, but Jenkins picks the starting minute, so that all jobs do not run together.
+     > **Fact:** Jenkins *checks* on every scheduled time, but it starts a build **only** if there are new commits.
+     >
+     > **Fact:** Jenkins may suggest `H` instead of `*`, for example `H/30 * * * *`. It is still every 30 minutes, but Jenkins picks the starting minute, so that all jobs do not run together.
 
    **Yes: Webhook.** GitHub tells Jenkins about every push, so you do not need a schedule.
    * Use `githubPush`, with empty parentheses:
@@ -264,13 +262,12 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 
    **Test it.** From here on, the steps are the **same** for both.
    * Commit, push and click *Build Now* **one last time**.
-
-     **Fact:** Jenkins learns about the trigger only when it runs the `Jenkinsfile` that contains it.
+     > **Fact:** Jenkins learns about the trigger only when it runs the `Jenkinsfile` that contains it.
    * Open *Configure* in your job. *Poll SCM* (Polling) or *GitHub hook trigger for GITScm polling* (Webhook) should now be checked. If it is not, Jenkins does not know about your trigger yet.
    * Make a small change, commit and push, **without** clicking *Build Now*. With Polling, wait up to 5 minutes.
    * To debug Polling faster, change your schedule from every 5 minutes to every **2** minutes. Commit, push and click *Build Now*, so Jenkins learns the new schedule. Change it back when you finish.
    * The *Console Output* of the new build should start with `Started by an SCM change` (Polling) or `Started by GitHub push` (Webhook).
-   * If nothing happens, check the *Git Polling Log* of your job (Polling) or the *Recent Deliveries* of your webhook in GitHub (Webhook).
+     > **Troubleshooting:** If nothing happens, check the *Git Polling Log* of your job (Polling) or the *Recent Deliveries* of your webhook in GitHub (Webhook).
 
 ### Using Variables
 
@@ -322,8 +319,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      docker push ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops:test
      ```
    * Open your GitHub profile and go to *Packages*. You should see your image there and in the page of your fork.
-
-     **Fact:** A new package is **private**. Only you can see it, until you change it in *Package settings*.
+     > **Fact:** A new package is **private**. Only you can see it, until you change it in *Package settings*.
    * Jenkins must log in too, so it needs your token. **Never** write a token in your `Jenkinsfile`, because everyone who can see your repository can read it.
    * Add the token to Jenkins in *Manage Jenkins > Credentials*. Choose the kind *Username with password*, with ID `ghcr-token`, your GitHub username and the **token** as the password.
    * To read credentials in a pipeline, use `credentials` with their ID:
@@ -337,15 +333,15 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      sh 'echo "The user is $LOGIN_USR"'
      sh 'echo "The password is $LOGIN_PSW"'
      ```
-     **Fact:** Jenkins hides the password in the *Console Output* and prints `****`.
+     > **Fact:** Jenkins hides the password in the *Console Output* and prints `****`.
    * Now create a variable named `GHCR` that reads **your** credentials.
    * Add a **new** stage named `Push`, after `Image`, with two commands:
      * **Log in** to `ghcr.io`. Use the command from step 5 of the Prerequisites, but Jenkins does *not* have the file `.ghcr_token`. The username and the token must come **only** from your `GHCR` credentials, never as text in the `Jenkinsfile` ( Hint: `cat` prints a file, `echo` prints a variable ).
      * **Push** the image, with the same name and tag as in your `Image` stage. The tag must be the **git commit**, *not* the build number ( Hint: see the end of exercise 7 ).
    * Use **single** quotes in `sh` when you have a password. With double quotes, Jenkins writes the password inside the command and this is *not* safe.
    * Commit and push. Jenkins should start on its own, and you should see `Login Succeeded` in the *Console Output*.
+     > **Troubleshooting:** If you see `denied` or `unauthorized`, check the following:
+     > * Is your token **classic**, with the `write:packages` scope? Has it expired?
+     > * Is the ID in your `Jenkinsfile` the same as the ID in the Jenkins credentials?
+     > * Is your username in the name of the image correct?
    * Open your package in GitHub and find the new tag. It should be the same as your last commit.
-   * If you see `denied` or `unauthorized`, check the following:
-     * Is your token **classic**, with the `write:packages` scope? Has it expired?
-     * Is the ID in your `Jenkinsfile` the same as the ID in the Jenkins credentials?
-     * Is your username in the name of the image correct?
