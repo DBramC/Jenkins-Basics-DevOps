@@ -241,6 +241,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      */30 * * * *    every 30 minutes
      ```
    * Now write your own schedule that checks **every 5 minutes** ( Hint: [cron syntax](https://www.jenkins.io/doc/book/pipeline/syntax/#cron-syntax) ).
+   * **Check** that your `*/n` is in the **first** field, the minutes. In the second field it means hours, and Jenkins will *not* show an error.
 
      **Fact:** Jenkins *checks* on every scheduled time, but it starts a build **only** if there are new commits.
 
