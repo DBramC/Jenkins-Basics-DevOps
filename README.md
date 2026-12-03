@@ -300,8 +300,52 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      docker images
      ```
-   * The build number does not tell you **which code** is inside the image. Jenkins also has a variable for the git commit. Find it and use it as the tag instead ( Hint: open `http://<your-jenkins-address>/env-vars.html` ).
+   * The build number does not tell you **which code** is inside the image. Jenkins also has a ready variable for the **git commit**. Find its name ( Hint: open `http://<your-jenkins-address>/env-vars.html` ).
+   * In your `Image` stage, **replace** the build number with the git commit. You will use this tag in the next exercise too.
    * Run your job and compare the new tag with your last commit:
      ```bash
      git log -1
      ```
+
+### Pushing the Image
+
+8. **Push the Image:** `docker build` creates the image only on your computer. Push it to `ghcr.io`, **by hand** first.
+   * Add this line to your `Dockerfile`, after `FROM`. It connects the image to your fork, so you can see it there:
+     ```dockerfile
+     LABEL org.opencontainers.image.source=https://github.com/<your-github-username>/<your-fork>
+     ```
+   * Build the image again with the tag `test` and push it. You need to be logged in ( Hint: see step 5 of the Prerequisites ):
+     ```bash
+     docker build -t ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops:test .
+     ```
+     ```bash
+     docker push ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops:test
+     ```
+   * Open your GitHub profile and go to *Packages*. You should see your image there and in the page of your fork.
+
+     **Fact:** A new package is **private**. Only you can see it, until you change it in *Package settings*.
+   * Jenkins must log in too, so it needs your token. **Never** write a token in your `Jenkinsfile`, because everyone who can see your repository can read it.
+   * Add the token to Jenkins in *Manage Jenkins > Credentials*. Choose the kind *Username with password*, with ID `ghcr-token`, your GitHub username and the **token** as the password.
+   * To read credentials in a pipeline, use `credentials` with their ID:
+     ```groovy
+     environment {
+         LOGIN = credentials('my-credentials')
+     }
+     ```
+   * Jenkins then creates two more variables for you, one for the username and one for the password:
+     ```groovy
+     sh 'echo "The user is $LOGIN_USR"'
+     sh 'echo "The password is $LOGIN_PSW"'
+     ```
+     **Fact:** Jenkins hides the password in the *Console Output* and prints `****`.
+   * Now create a variable named `GHCR` that reads **your** credentials.
+   * Add a **new** stage named `Push`, after `Image`, with two commands:
+     * **Log in** to `ghcr.io`. Use the command from step 5 of the Prerequisites, but Jenkins does *not* have the file `.ghcr_token`. The username and the token must come **only** from your `GHCR` credentials, never as text in the `Jenkinsfile` ( Hint: `cat` prints a file, `echo` prints a variable ).
+     * **Push** the image, with the same name and tag as in your `Image` stage. The tag must be the **git commit**, *not* the build number ( Hint: see the end of exercise 7 ).
+   * Use **single** quotes in `sh` when you have a password. With double quotes, Jenkins writes the password inside the command and this is *not* safe.
+   * Commit and push. Jenkins should start on its own, and you should see `Login Succeeded` in the *Console Output*.
+   * Open your package in GitHub and find the new tag. It should be the same as your last commit.
+   * If you see `denied` or `unauthorized`, check the following:
+     * Is your token **classic**, with the `write:packages` scope? Has it expired?
+     * Is the ID in your `Jenkinsfile` the same as the ID in the Jenkins credentials?
+     * Is your username in the name of the image correct?
