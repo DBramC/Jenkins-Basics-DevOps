@@ -6,9 +6,11 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 
 ## Prerequisites & Setup
 
-1. **Docker:** Install [Docker](https://docs.docker.com/get-docker/).
+1. **Fork the repository and change repository visibility to PRIVATE**
 
-2. **Jenkins:** Have a running [Jenkins](https://www.jenkins.io/doc/book/installing/) server. It can be installed locally or run in a Docker container.
+2. **Docker:** Install [Docker](https://docs.docker.com/get-docker/).
+
+3. **Jenkins:** Have a running [Jenkins](https://www.jenkins.io/doc/book/installing/) server. It can be installed locally or run in a Docker container.
    * Jenkins must be able to use Docker, because your pipeline will build images.
      * **Local:**
        ```bash
@@ -36,7 +38,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
        docker exec jenkins docker images
        ```
 
-3. **Your SSH Key:** You need **two** SSH keys, one for you and one for Jenkins. This one is **yours** and you use it to push your commits. If you already have one in GitHub, go straight to the test.
+4. **Your SSH Key:** You need **two** SSH keys, one for you and one for Jenkins. This one is **yours** and you use it to push your commits. If you already have one in GitHub, go straight to the test.
    * Create the key on your computer:
      ```bash
      ssh-keygen -t rsa -b 4096 -f ~/.ssh/github
@@ -59,7 +61,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```
      > **Troubleshooting:** If you see `Permission denied (publickey)`, check your `~/.ssh/config` and that the **public** key is in GitHub.
 
-4. **Jenkins SSH Key:** This one is for **Jenkins**, which uses it to read your repository. Fork this repository and create the key **where Jenkins runs**, as the user `jenkins`.
+5. **Jenkins SSH Key:** This one is for **Jenkins**, which uses it to read your repository. Create the key **where Jenkins runs**, as the user `jenkins`.
    * Open a terminal as the user `jenkins`. **Only** this step depends on how you run Jenkins:
      * **Local:**
        ```bash
@@ -77,7 +79,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      * `Enter file in which to save the key`: keep the default name, `~/.ssh/id_rsa`.
      * `Enter passphrase` and `Enter same passphrase again`: leave it empty, because Jenkins runs alone and nobody is there to type it.
 
-     > **Fact:** This time we do **not** give the key a name and we do **not** create a `~/.ssh/config` file. `ssh` always tries the **default** names (like `~/.ssh/id_rsa`) by itself, and the user `jenkins` has only this one key, so there is nothing to choose. In step 3 your key had its **own** name (`github`), so `ssh` could not find it without the config file.
+     > **Fact:** This time we do **not** give the key a name and we do **not** create a `~/.ssh/config` file. `ssh` always tries the **default** names (like `~/.ssh/id_rsa`) by itself, and the user `jenkins` has only this one key, so there is nothing to choose. In step 4 your key had its **own** name (`github`), so `ssh` could not find it without the config file.
    * Print the **public** key:
      ```bash
      cat ~/.ssh/id_rsa.pub
@@ -94,15 +96,19 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```
      > **Troubleshooting:** If you cannot find where to add it, follow this path: *Settings/Manage Jenkins > Credentials*, click *System*, then *Global credentials (unrestricted)*, then *Add Credentials*. In *Private Key* choose *Enter directly* and paste the **whole** key, together with the lines `-----BEGIN` and `-----END`.
 
-5. **Access Token:** You need a token to push Docker images, because SSH keys only work for git.
+6. **Access Token:** You need a token to push Docker images, because SSH keys only work for git.
    * **GitHub Container Registry (`ghcr.io`):** This is the registry we use in this exercise. Create a GitHub [personal access token (classic)](https://github.com/settings/tokens) with the `write:packages` scope.
    * **Docker Hub:** If you prefer Docker Hub, create a [Docker Hub access token](https://docs.docker.com/security/access-tokens/) with *Read & Write* permissions instead.
    * Save the token in a file named `.ghcr_token` in the root of the repository. Git and Docker already ignore this file (see `.gitignore` and `.dockerignore`), so **do not** rename it.
-   * Log in to the registry using the following command (for Docker Hub, remove `ghcr.io` and use your Docker Hub username). You should see `Login Succeeded`.
-     ```bash
-     cat .ghcr_token | docker login ghcr.io -u <your-github-username> --password-stdin
-     ```
-6. **Fork the repository and change repository visibility to PRIVATE**
+   * Log in to the registry **where Jenkins runs**. Run the command from the root of the repository (for Docker Hub, remove `ghcr.io` and use your Docker Hub username). You should see `Login Succeeded`.
+     * **Local:**
+       ```bash
+       cat .ghcr_token | docker login ghcr.io -u <your-github-username> --password-stdin
+       ```
+     * **Docker:** Log in **inside** the container, because its Docker is *not* the one on your computer. The token file stays on your computer and only passes through the pipe:
+       ```bash
+       cat .ghcr_token | docker exec -i -u jenkins jenkins docker login ghcr.io -u <your-github-username> --password-stdin
+       ```
 
 ---
 
@@ -118,7 +124,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      > * Is the **public** key in GitHub and the **private** key in the Jenkins credentials?
      > * Did you save the job and refresh the page?
      > * Did you restart Jenkins?
-     > * Can Jenkins connect to GitHub using SSH? Open a terminal as the user `jenkins` **where Jenkins runs** and run `ssh -T git@github.com` ( Hint: see step 4 of the Prerequisites ).
+     > * Can Jenkins connect to GitHub using SSH? Open a terminal as the user `jenkins` **where Jenkins runs** and run `ssh -T git@github.com` ( Hint: see step 5 of the Prerequisites ).
    * Jenkins looks for the `master` branch by default. Change it to the branch of your fork.
    * **Notice** the *Script Path* field. Jenkins will look for a file named `Jenkinsfile` in the **root** of your repository, and you will create it in the next exercise.
 
@@ -214,7 +220,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 5. **Build the Image in Jenkins:** Add a **new** stage named `Image` that builds your image.
    * Think about **where** it should go. The `.jar` must already exist.
    * Commit, push and run your job. You should see your image when you run `docker images` where Jenkins runs (**Docker:** `docker exec jenkins docker images`).
-     > **Troubleshooting:** If you see `docker: not found` or `permission denied`, check step 2 of the Prerequisites.
+     > **Troubleshooting:** If you see `docker: not found` or `permission denied`, check step 3 of the Prerequisites.
 
 ### Running Automatically
 
@@ -328,12 +334,20 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 
 ### Pushing the Image
 
-8. **Push the Image:** `docker build` creates the image only on your computer. Push it to `ghcr.io`, **by hand** first.
+8. **Push the Image:** `docker build` creates the image only in your local Docker. Push it to `ghcr.io`, **by hand** first.
    * Add this line to your `Dockerfile`, after `FROM`. It connects the image to your fork, so you can see it there:
      ```dockerfile
      LABEL org.opencontainers.image.source=https://github.com/<your-github-username>/<your-fork>
      ```
-   * Build the image again with the tag `test` and push it. You need to be logged in ( Hint: see step 5 of the Prerequisites ):
+   * Build the image again with the tag `test` and push it, **where Jenkins runs**, because this is where you logged in ( Hint: see step 6 of the Prerequisites ):
+     * **Local:** Run the commands below in the root of your repository.
+     * **Docker:** Commit, push and run your job first, so that Jenkins has your new `Dockerfile` and the `.jar`. Then open a terminal inside the container and go to the folder of your job, where Jenkins downloaded your repository:
+       ```bash
+       docker exec -it -u jenkins jenkins bash
+       ```
+       ```bash
+       cd /var/jenkins_home/workspace/<your-job-name>
+       ```
      ```bash
      docker build -t ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops:test .
      ```
@@ -358,7 +372,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      > **Fact:** Jenkins hides the password in the *Console Output* and prints `****`.
    * Now create a variable named `GHCR` that reads **your** credentials.
    * Add a **new** stage named `Push`, after `Image`, with two commands:
-     * **Log in** to `ghcr.io`. Use the command from step 5 of the Prerequisites, but Jenkins does *not* have the file `.ghcr_token`. The username and the token must come **only** from your `GHCR` credentials, never as text in the `Jenkinsfile` ( Hint: `cat` prints a file, `echo` prints a variable ).
+     * **Log in** to `ghcr.io`. Use the command from step 6 of the Prerequisites, but Jenkins does *not* have the file `.ghcr_token`. The username and the token must come **only** from your `GHCR` credentials, never as text in the `Jenkinsfile` ( Hint: `cat` prints a file, `echo` prints a variable ).
      * **Push** the image, with the same name and tag as in your `Image` stage. The tag must be the **git commit**, *not* the build number ( Hint: see the end of exercise 7 ).
    * Use **single** quotes in `sh` when you have a password. With double quotes, Jenkins writes the password inside the command and this is *not* safe.
    * Commit and push. Jenkins should start on its own, and you should see `Login Succeeded` in the *Console Output*.
