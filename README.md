@@ -85,6 +85,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      cat .ghcr_token | docker login ghcr.io -u <your-github-username> --password-stdin
      ```
+6. **Fork the repository and change repository visibility to PRIVATE**
 
 ---
 
