@@ -50,7 +50,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      Host github.com
         HostName github.com
         User git
-        IdentityFIle ~/.ssh/<myPrivateKey>
+        IdentityFile ~/.ssh/<myPrivateKey>
         IdentitiesOnly yes
      ```
    * Test it using the following command:
@@ -69,14 +69,20 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
        ```bash
        docker exec -it -u jenkins jenkins bash
        ```
-   * In that terminal, create the key and keep the default file name. From here on, the steps are the **same** for Local and Docker:
+   * In that terminal, create the key. From here on, the steps are the **same** for Local and Docker:
      ```bash
      ssh-keygen -t rsa -b 4096
      ```
-   * Print the **public** key and add it to your GitHub account in the same way, as a **second** SSH key.
+     It asks you three questions. Press `Enter` to all of them:
+     * `Enter file in which to save the key`: keep the default name, `~/.ssh/id_rsa`.
+     * `Enter passphrase` and `Enter same passphrase again`: leave it empty, because Jenkins runs alone and nobody is there to type it.
+
+     > **Fact:** This time we do **not** give the key a name and we do **not** create a `~/.ssh/config` file. `ssh` always tries the **default** names (like `~/.ssh/id_rsa`) by itself, and the user `jenkins` has only this one key, so there is nothing to choose. In step 3 your key had its **own** name (`github`), so `ssh` could not find it without the config file.
+   * Print the **public** key:
      ```bash
      cat ~/.ssh/id_rsa.pub
      ```
+   * Add it to your GitHub account as a **second** SSH key, in the same place as yours. Go to [*Settings > SSH and GPG keys*](https://github.com/settings/keys), click *New SSH key*, give it a title like `jenkins`, paste the key and click *Add SSH key*.
    * Test it and answer `yes`. **Do not** skip this step, even if you tested your own key, because Jenkins must also know GitHub as a host:
      ```bash
      ssh -T git@github.com
