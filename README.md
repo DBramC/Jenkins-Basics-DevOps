@@ -100,15 +100,15 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
    * **GitHub Container Registry (`ghcr.io`):** This is the registry we use in this exercise. Create a GitHub [personal access token (classic)](https://github.com/settings/tokens) with the `write:packages` scope.
    * **Docker Hub:** If you prefer Docker Hub, create a [Docker Hub access token](https://docs.docker.com/security/access-tokens/) with *Read & Write* permissions instead.
    * Save the token in a file named `.ghcr_token` in the root of the repository. Git and Docker already ignore this file (see `.gitignore` and `.dockerignore`), so **do not** rename it.
-   * Log in to the registry **where Jenkins runs**. Run the command from the root of the repository (for Docker Hub, remove `ghcr.io` and use your Docker Hub username). You should see `Login Succeeded`.
-     * **Local:**
-       ```bash
-       cat .ghcr_token | docker login ghcr.io -u <your-github-username> --password-stdin
-       ```
-     * **Docker:** Log in **inside** the container, because its Docker is *not* the one on your computer. The token file stays on your computer and only passes through the pipe:
-       ```bash
-       cat .ghcr_token | docker exec -i -u jenkins jenkins docker login ghcr.io -u <your-github-username> --password-stdin
-       ```
+   * Log in to the registry **where Jenkins runs**, using the following command (for Docker Hub, remove `ghcr.io` and use your Docker Hub username). You should see `Login Succeeded`.
+     ```bash
+     cat .ghcr_token | docker login ghcr.io -u <your-github-username> --password-stdin
+     ```
+     > **Docker:** If Jenkins runs in a container, its Docker is *not* the one on your computer, so run the **same** command inside the container. First open a `bash` shell in it:
+     > ```bash
+     > docker exec -it -u jenkins jenkins bash
+     > ```
+     > Your `.ghcr_token` is on your computer, *not* in the container, so create it again in the folder where the shell opens, and then run the command. To leave the shell, type `exit`.
 
 ---
 
@@ -354,6 +354,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      docker push ghcr.io/<your-lowercase-github-username>/jenkins-basics-devops:test
      ```
+     **Docker:** To leave the shell of the container, type `exit`.
    * Open your GitHub profile and go to *Packages*. You should see your image there and in the page of your fork.
      > **Fact:** A new package is **private**. Only you can see it, until you change it in *Package settings*.
    * Jenkins must log in too, so it needs your token. **Never** write a token in your `Jenkinsfile`, because everyone who can see your repository can read it.
