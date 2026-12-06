@@ -87,6 +87,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      ssh -T git@github.com
      ```
+     > **Troubleshooting:** If you see `Host key verification failed`, you did not answer the question. Run the command again and type the whole word `yes`, not only `Enter`.
    * Print the **private** key and add it to Jenkins in *Manage Jenkins > Credentials*. Choose the kind *SSH Username with private key*, with ID `github-ssh` and username `git`.
      ```bash
      cat ~/.ssh/id_rsa
