@@ -88,11 +88,11 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ssh -T git@github.com
      ```
      > **Troubleshooting:** If you see `Host key verification failed`, you did not answer the question. Run the command again and type the whole word `yes`, not only `Enter`.
-   * Print the **private** key and add it to Jenkins in *Manage Jenkins > Credentials*. Choose the kind *SSH Username with private key*, with ID `github-ssh` and username `git`.
+   * Print the **private** key and add it to Jenkins in *Settings > Credentials*. Choose the kind *SSH Username with private key*, with ID `github-ssh` and username `git`.
      ```bash
      cat ~/.ssh/id_rsa
      ```
-     > **Troubleshooting:** If you cannot find where to add it, follow this path: *Manage Jenkins > Credentials*, click *System*, then *Global credentials (unrestricted)*, then *Add Credentials*. In *Private Key* choose *Enter directly* and paste the **whole** key, together with the lines `-----BEGIN` and `-----END`.
+     > **Troubleshooting:** If you cannot find where to add it, follow this path: *Settings > Credentials*, click *System*, then *Global credentials (unrestricted)*, then *Add Credentials*. In *Private Key* choose *Enter directly* and paste the **whole** key, together with the lines `-----BEGIN` and `-----END`.
 
 5. **Access Token:** You need a token to push Docker images, because SSH keys only work for git.
    * **GitHub Container Registry (`ghcr.io`):** This is the registry we use in this exercise. Create a GitHub [personal access token (classic)](https://github.com/settings/tokens) with the `write:packages` scope.
@@ -343,7 +343,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
    * Open your GitHub profile and go to *Packages*. You should see your image there and in the page of your fork.
      > **Fact:** A new package is **private**. Only you can see it, until you change it in *Package settings*.
    * Jenkins must log in too, so it needs your token. **Never** write a token in your `Jenkinsfile`, because everyone who can see your repository can read it.
-   * Add the token to Jenkins in *Manage Jenkins > Credentials*. Choose the kind *Username with password*, with ID `ghcr-token`, your GitHub username and the **token** as the password.
+   * Add the token to Jenkins in *Settings > Credentials*. Choose the kind *Username with password*, with ID `ghcr-token`, your GitHub username and the **token** as the password.
    * To read credentials in a pipeline, use `credentials` with their ID:
      ```groovy
      environment {
