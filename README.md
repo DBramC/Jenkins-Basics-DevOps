@@ -38,7 +38,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```
    * Add the following lines to the file `~/.ssh/config` (create it if it does not exist), so git knows which key to use:
      ```
-     Host github
+     Host github.com
         HostName github.com
         User git
         IdentityFIle ~/.ssh/<myPrivateKey>
