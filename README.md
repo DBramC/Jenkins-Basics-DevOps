@@ -92,6 +92,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      cat ~/.ssh/id_rsa
      ```
+     > **Troubleshooting:** If you cannot find where to add it, follow this path: *Manage Jenkins > Credentials*, click *System*, then *Global credentials (unrestricted)*, then *Add Credentials*. In *Private Key* choose *Enter directly* and paste the **whole** key, together with the lines `-----BEGIN` and `-----END`.
 
 5. **Access Token:** You need a token to push Docker images, because SSH keys only work for git.
    * **GitHub Container Registry (`ghcr.io`):** This is the registry we use in this exercise. Create a GitHub [personal access token (classic)](https://github.com/settings/tokens) with the `write:packages` scope.
