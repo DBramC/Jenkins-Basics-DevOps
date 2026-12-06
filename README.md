@@ -15,16 +15,25 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
        sudo usermod -aG docker jenkins
        sudo systemctl restart jenkins
        ```
-     * **Docker:** Start the container with access to Docker and install the Docker client in it:
+     * **Docker:** Treat the Jenkins container as its own server, with its **own** Docker inside it, so the images your pipeline builds live there and **not** on your computer. Start it with this command:
        ```bash
-       docker run -d --name jenkins -p 8081:8080 \
+       docker run -d --name jenkins -p 8081:8080 --privileged -u root \
          -v jenkins_home:/var/jenkins_home \
-         -v /var/run/docker.sock:/var/run/docker.sock \
-         --group-add $(stat -c %g /var/run/docker.sock) \
-         jenkins/jenkins:lts
+         -v jenkins_docker:/var/lib/docker \
+         --entrypoint sh jenkins/jenkins:lts -c '
+           command -v dockerd || (apt-get update && apt-get install -y docker.io && usermod -aG docker jenkins)
+           dockerd > /var/log/dockerd.log 2>&1 &
+           export HOME=/var/jenkins_home
+           exec setpriv --reuid=jenkins --regid=jenkins --init-groups /usr/bin/tini -- /usr/local/bin/jenkins.sh'
        ```
+       What it does, every time the container starts:
+       * It installs Docker, only the first time, and lets the user `jenkins` use it.
+       * It starts Docker (`dockerd`) as `root`. Docker needs `--privileged` to run inside a container, and the volume `jenkins_docker` to keep its images.
+       * It starts Jenkins as the user `jenkins`, like the normal image does.
+
+       The first start takes a few minutes, because it installs Docker. Later you only need `docker start jenkins`. Test it. You should see an empty list, because this Docker is **not** the one on your computer:
        ```bash
-       docker exec -u root jenkins sh -c "apt-get update && apt-get install -y docker-cli"
+       docker exec jenkins docker images
        ```
 
 3. **Your SSH Key:** You need **two** SSH keys, one for you and one for Jenkins. This one is **yours** and you use it to push your commits. If you already have one in GitHub, go straight to the test.
@@ -58,7 +67,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
        ```
      * **Docker:**
        ```bash
-       docker exec -it <jenkins-container> bash
+       docker exec -it -u jenkins jenkins bash
        ```
    * In that terminal, create the key and keep the default file name. From here on, the steps are the **same** for Local and Docker:
      ```bash
@@ -196,7 +205,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
 
 5. **Build the Image in Jenkins:** Add a **new** stage named `Image` that builds your image.
    * Think about **where** it should go. The `.jar` must already exist.
-   * Commit, push and run your job. You should see your image when you run `docker images` on your computer.
+   * Commit, push and run your job. You should see your image when you run `docker images` where Jenkins runs (**Docker:** `docker exec jenkins docker images`).
      > **Troubleshooting:** If you see `docker: not found` or `permission denied`, check step 2 of the Prerequisites.
 
 ### Running Automatically
@@ -301,6 +310,7 @@ Welcome to the **Jenkins Basics Exercise**. Follow the steps below to practice w
      ```bash
      docker images
      ```
+     > **Docker:** Run it inside Jenkins: `docker exec jenkins docker images`.
    * The build number does not tell you **which code** is inside the image. Jenkins also has a ready variable for the **git commit**. Find its name ( Hint: open `http://<your-jenkins-address>/env-vars.html` ).
    * In your `Image` stage, **replace** the build number with the git commit. You will use this tag in the next exercise too.
    * Run your job and compare the new tag with your last commit:
